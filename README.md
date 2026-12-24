@@ -6,6 +6,12 @@
 
 <p align="center"><strong>Reduce codebase entropy so humans and AI agents can make better decisions.</strong></p>
 
+<p align="center">
+  <a href="https://skills.sh/hector-jaraba/golden-path/golden-path">
+    <img src="https://img.shields.io/badge/dynamic/xml?url=https://www.skills.sh/hector-jaraba/golden-path&amp;query=//span%5Bcontains(.,%27total+install%27)%5D/text()%5B1%5D&amp;label=skills.sh+installs&amp;labelColor=102f32&amp;color=ffcb52" alt="Golden Path installs on skills.sh">
+  </a>
+</p>
+
 When a codebase solves the same problem several ways, which example should you follow? Golden Path is a skill that recommends **one clear approach for each recurring problem** and explains when an exception matters.
 
 It finds competing patterns in code, tests, dependencies, folder layouts and architecture. It checks how widely each pattern is used, what changed recently in Git and what the project documentation recommends.
