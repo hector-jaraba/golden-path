@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "scope": "50 product areas in a synthetic repository",
+  "limits": "The example covers tracked work only. Local history is unavailable.",
+  "coverage": {
+    "kind":"Monorepo", "mode":"Broad",
+    "basis":"One project coordinates 50 separately declared areas.",
+    "inventory":{"files":400,"areas":50,"batches":2,"markers":["boundary"],"roots":[],"snapshot":"illustrative"},
+    "checks":{
+      "Folder layout":{"through":2,"evidence":"Compared all 50 layouts with the guide and verified the exceptions."},
+      "Test organization":{"through":2,"evidence":"Verified test discovery and placement in both groups."},
+      "Test setup":{"through":2,"evidence":"Reviewed setup and teardown in both groups."},
+      "Mocking and isolation":{"through":1,"evidence":"Inspected request substitutes in areas 01–25."},
+      "Dependencies":{"through":1,"evidence":"Compared direct declarations and usage in areas 01–25."},
+      "Architecture":{"through":1,"evidence":"Traced public entry points in areas 01–25."},
+      "Code implementation patterns":{"through":1,"evidence":"Compared exact lookups in areas 01–25 against the shared helper. Ordered matching has different precedence requirements."},
+      "Other conventions":{"through":1,"evidence":"Compared error handling in areas 01–25."}
+    },
+    "remaining":["Check whether areas 26–50 replace requests at the same boundary."]
+  },
+  "sources":[
+    {"ref":"Guide § Layout","status":"Accepted","detail":"Place reusable helpers in a shared folder inside each area."},
+    {"ref":"Areas 01–50","status":"Observed","detail":"Two areas keep reusable helpers in a local support folder."},
+    {"ref":"01/shared/common","status":"Observed","detail":"Two callers share a helper."}
+  ],
+  "aligned":["Each area keeps its tests near the subject."],
+  "items":[{
+    "id":"P01", "problem":"Helper placement", "category":"Structure", "impact":"Medium",
+    "scope":"areas with reusable helpers", "unit":"areas",
+    "patterns":{"Shared folder":["01","02","03","04","05","06"],"Support folder":["49","50"]},
+    "mixed":[],"unknown":[],"excluded":[],"unsuitable":{},"recent":[],
+    "refs":["Guide § Layout","Areas 01–50","01/shared/common"],
+    "assessment":{
+      "finding":"Drift",
+      "ambiguity":"A contributor working in area 49 would encounter a second location for shared helpers.",
+      "intent":"The layout guide distinguishes local and reusable helpers.",
+      "maintenance":"One predictable location removes the need to search two trees.",
+      "enforcement":"Review reuse manually when a helper gains a second caller."
+    },
+    "evidence":"Eight areas own reusable helpers. The other 42 have none.",
+    "exceptions":"Keep single-use helpers with their callers.",
+    "directive":{"kind":"Policy","choice":"Shared folder","source":"Guide § Layout"},
+    "plan":{
+      "target":"Shared folder","rule":"Place reusable helpers in the area’s shared folder.",
+      "reference":{"source":"01/shared/common","why":"Two callers in one area reuse the helper."},
+      "example":"Keep common behavior in the shared folder.","why":"Use one predictable location for reuse.",
+      "effort":"Small","risks":"Callers may rely on the current location.",
+      "requires":"Identify callers in each area.",
+      "batches":["Move helpers and update callers in area 49.","Repeat for area 50."],
+      "verify":"All eight eligible areas follow the guide and their checks pass."
+    }
+  }]
+}

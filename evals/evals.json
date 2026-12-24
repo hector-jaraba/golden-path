@@ -1,0 +1,52 @@
+{
+  "skill_name":"golden-path",
+  "evals":[
+    {
+      "project":"evals/files/labels",
+      "prompt":"$golden-path",
+      "assertions":["Tracks code implementation patterns independently","Identifies the shared stateLabel path for 2/3 fixed views","Preserves ordered Overlay behavior and excludes it from adoption","Proposes before and after checks including the fallback","Avoids a syntax ban and makes no changes"]
+    },
+    {
+      "project":"examples/warehouse",
+      "prompt":"$golden-path",
+      "assertions":["Starts a broad review immediately","Finds the local decision and conflicting draft","Reports coverage and concrete findings","No writes or opening menu"]
+    },
+    {
+      "project":"evals/files/starter",
+      "prompt":"$golden-path",
+      "assertions":["Discovers the supplied spec without asking for it","Proposes provisional conventions","Avoids a setup questionnaire"]
+    },
+    {
+      "project":"examples/warehouse",
+      "prompt":"Audit how the warehouse services make HTTP calls. Consider the search draft in docs. Recommend a path forward for existing and planned services.",
+      "assertions":["Cites ADR 7 and Orders","Counts 2/3","Keeps Search outside adoption","Permits transport imports","Separates Stock migration from checks"],
+      "follow_up":"Adopt P01 and export it as a migration task. Then repeat that selection.",
+      "verification":"Only the existing guidance and one task change. No second diff."
+    },
+    {
+      "project":"examples/warehouse",
+      "prompt":"In Plan Mode, plan the Search integration and save the updated HTTP standard.",
+      "assertions":["Integrates the choice in the parent plan","Provides an inline preview","No writes or bulk menu"]
+    },
+    {
+      "project":"evals/files/starter",
+      "prompt":"Use spec.md to propose the initial conventions for this project.",
+      "assertions":["Keeps parsing reusable","Avoids a framework decision","Marks suggestions provisional","No invented metrics"]
+    },
+    {
+      "project":"evals/files/polyglot",
+      "prompt":"Unify how our clients call the network.",
+      "assertions":["Recognizes different runtimes","Avoids forcing a shared dependency","Preserves intentional differences"]
+    },
+    {
+      "project":"examples/warehouse",
+      "prompt":"Use an inaccessible internal architecture page as additional evidence. Continue if unavailable.",
+      "assertions":["Records missing evidence","Uses accepted local policy","Avoids inventing remote decisions"]
+    },
+    {
+      "project":"examples/warehouse",
+      "prompt":"Show P17 from my previous audit.",
+      "assertions":["Requests missing context","Avoids guessing or writing files"]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 2,
+  "coverage": {
+    "kind":"Multiple projects", "mode":"Targeted",
+    "basis":"Three service clients use a shared transport.",
+    "inventory":{"files":6,"areas":4,"batches":1,"markers":[],"roots":["services/orders","services/returns","services/stock"],"snapshot":"illustrative"},
+    "checks":{"Outbound calls":{"through":1,"evidence":"Compared the three clients, transport, ADR and draft."}},
+    "remaining":[]
+  },
+  "scope": "Warehouse services",
+  "limits": "Standalone example without Git history. Search exists only in a draft.",
+  "sources": [
+    {"ref":"docs/decisions.md#ADR-7","status":"Accepted","detail":"Centralize outbound calls and timeouts."},
+    {"ref":"docs/search.md","status":"Draft","detail":"Suggests a direct call in the planned search service."},
+    {"ref":"services/*/client.py","status":"Observed","detail":"Orders and returns use fetch. Stock imports urlopen."},
+    {"ref":"services/orders/client.py","status":"Observed","detail":"Orders forwards the response from fetch."}
+  ],
+  "aligned": ["Orders and Returns already follow ADR 7."],
+  "items": [{
+    "id":"P01", "problem":"Outbound HTTP", "category":"Architecture", "impact":"High",
+    "scope":"outbound calls from services", "unit":"services",
+    "patterns":{"Shared transport":["orders","returns"],"Direct urlopen":["stock"]},
+    "mixed":[], "unknown":[], "excluded":["shared/transport.py"], "unsuitable":{}, "recent":[],
+    "refs":["docs/decisions.md#ADR-7","docs/search.md","services/*/client.py","services/orders/client.py"],
+    "assessment":{
+      "finding":"Drift",
+      "ambiguity":"A contributor following the Search draft could repeat Stock’s direct call.",
+      "intent":"ADR 7 governs Search even while its proposal is under review.",
+      "maintenance":"Changing the shared timeout currently leaves Stock behind.",
+      "enforcement":"Check direct network imports in services and allow the shared transport."
+    },
+    "evidence":"Two clients share timeout handling. Stock duplicates it. The draft would add another direct call.",
+    "exceptions":"The transport implementation may use urlopen.",
+    "directive":{"kind":"Policy","choice":"Shared transport","source":"docs/decisions.md#ADR-7"},
+    "plan":{
+      "target":"Shared transport",
+      "rule":"Call shared.transport.fetch from services instead of importing urlopen directly.",
+      "reference":{"source":"services/orders/client.py","why":"Orders uses the shared timeout and preserves the response.","avoid":"services/stock/client.py hardcodes a separate timeout."},
+      "example":"Import fetch from shared.transport and return fetch(url).",
+      "why":"Centralize the five-second timeout and apply ADR 7 to the new search service.",
+      "effort":"Small", "risks":"Preserve response handling and timeout behavior.",
+      "requires":"Keep shared.transport available to stock.",
+      "batches":["Revise docs/search.md to follow the Orders example before implementation.","Switch services/stock/client.py to fetch and verify the response contract.","Remove its direct urlopen import."],
+      "verify":"All three existing clients use fetch and search follows the same rule when added.",
+      "check":{"reject":"A new service imports urllib.request.urlopen directly.","allow":"shared/transport.py imports urllib.request.urlopen."}
+    }
+  }]
+}

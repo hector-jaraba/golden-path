@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "golden-path",
+  "version": "0.5.0",
+  "description": "Find competing implementations and conventions, choose a standard from repository evidence and plan adoption while preserving behavior.",
+  "author": {
+    "name": "Héctor Jaraba",
+    "url": "https://github.com/hector-jaraba"
+  },
+  "homepage": "https://github.com/hector-jaraba/golden-path",
+  "repository": "https://github.com/hector-jaraba/golden-path",
+  "license": "MIT",
+  "keywords": [
+    "developer tools",
+    "architecture",
+    "monorepos",
+    "conventions",
+    "technical debt"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Golden Path",
+        "shortDescription": "Choose a project convention",
+        "longDescription": "Compare how packages solve the same problem. Golden Path weighs accepted decisions, existing implementations and recent Git changes. Get a scoped recommendation, example and incremental migration plan. Use a spec to propose conventions before code exists. You can document selected decisions, export tasks or prepare a brief for Deterministic Guardrails. Repository audits require access to the relevant files. History analysis uses local Git when available.",
+        "developerName": "Héctor Jaraba",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Compare conventions",
+          "Guide feature planning",
+          "Document selected standards",
+          "Export migration proposals"
+        ],
+        "websiteURL": "https://github.com/hector-jaraba/golden-path",
+        "supportURL": "https://github.com/hector-jaraba/golden-path/issues",
+        "defaultPrompt": [
+          "Start or continue a read-only Golden Path review of this project.",
+          "Use the attached spec to propose initial standards for a new service.",
+          "Check whether the feature plan duplicates an existing dependency."
+        ],
+        "brandColor": "#102F32",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

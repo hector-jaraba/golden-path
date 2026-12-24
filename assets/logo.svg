@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Three routes merging into a golden arrow">
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="#102f32"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="42">
+    <path d="M92 388v-43q0-46 46-46h56q62 0 62-62m164 151v-43q0-46-46-46h-56q-62 0-62-62" stroke="#73b9a2"/>
+    <path d="M256 388V110m-88 88 88-88 88 88" stroke="#ffcb52"/>
+  </g>
+</svg>

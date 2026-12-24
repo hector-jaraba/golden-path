@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "scope": "State labels in the labels example",
+  "limits": "Read-only source review. No history available. Tests inspected only.",
+  "coverage": {
+    "kind":"Single project", "mode":"Targeted",
+    "basis":"One unit provides four public label operations.",
+    "inventory":{"files":2,"areas":1,"batches":1,"markers":[],"roots":[],"snapshot":"illustrative"},
+    "checks":{"Code implementation patterns":{"through":1,"evidence":"Traced Card, List, Receipt and Overlay through their definitions and tests."}},
+    "remaining":[]
+  },
+  "sources":[
+    {"ref":"labels.go#Card","status":"Observed","detail":"Card and List both call stateLabel."},
+    {"ref":"labels.go#Receipt","status":"Observed","detail":"Receipt scans a separate fixed list with the same two keys."},
+    {"ref":"labels.go#Overlay","status":"Observed","detail":"Callers supply the rows in priority order."},
+    {"ref":"labels_test.go","status":"Observed","detail":"The same cases cover all three fixed views. Overlay has a separate precedence check."}
+  ],
+  "aligned":[],
+  "items":[{
+    "id":"P01", "problem":"Resolve a fixed state label", "category":"Implementation", "impact":"Medium",
+    "scope":"Views displaying the built-in state labels", "unit":"views",
+    "patterns":{"Reuse stateLabel":["Card","List"],"Local fixed list":["Receipt"]},
+    "mixed":[],"unknown":[],"excluded":["Overlay"],"unsuitable":{},"recent":[],
+    "refs":["labels.go#Card","labels.go#Receipt","labels.go#Overlay","labels_test.go"],
+    "assessment":{
+      "finding":"Duplication",
+      "ambiguity":"A new view could copy the list in Receipt and miss the next label change.",
+      "intent":"The same test defines the output of the three fixed views.",
+      "maintenance":"Changing a state currently requires edits to two mappings.",
+      "enforcement":"Review which views use the fixed labels. A loop alone cannot identify a violation."
+    },
+    "behavior":{
+      "status":"Equivalent",
+      "contract":"Exact, case-sensitive lookup returns Ready for R, Held for H and Unknown otherwise.",
+      "cases":"Check R, H, lowercase r and empty input in all views. Preserve first-match priority in Overlay."
+    },
+    "evidence":"Both paths compare the same two distinct keys, return the same labels and default, and have no external effects.",
+    "exceptions":"Overlay takes ordered input and allows repeated keys. The first matching entry wins.",
+    "plan":{
+      "target":"Reuse stateLabel","rule":"Resolve built-in state labels through stateLabel.",
+      "reference":{"source":"labels.go#Card","why":"Card delegates the entire lookup, including the fallback."},
+      "example":"Return stateLabel(code) from the view.","why":"Keep one mapping so that a label change reaches every fixed view.",
+      "effort":"Small","risks":"A fixed mapping would ignore caller overrides.",
+      "requires":"Keep the public functions and Overlay behavior intact.",
+      "batches":["Replace only the fixed lookup in labels.go#Receipt with stateLabel(code)."],
+      "verify":"All three fixed views delegate to stateLabel and return identical results before and after the change. Overlay still honors priority."
+    }
+  }]
+}
