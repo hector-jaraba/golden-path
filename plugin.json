@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "golden-path",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Find competing implementations and conventions, choose a standard from repository evidence and plan adoption while preserving behavior.",
   "author": {
     "name": "Héctor Jaraba",

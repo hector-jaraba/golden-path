@@ -155,7 +155,8 @@ class SurveyTest(unittest.TestCase):
         self.assertEqual(fresh["paths_by_area"], {"unit-25": ["unit-25/boundary"]})
         checks["Mocking and isolation"]["through"] = 2
         coverage["remaining"] = ["Review missing scope"]
-        self.assertEqual(resume(self.root, data)["next"], "Review missing scope")
+        self.assertIn("Verify outstanding evidence", resume(self.root, data)["next"])
+        self.assertIn("Review missing scope", render(data, evaluate(data)))
         coverage["remaining"] = []
         self.assertIsNone(resume(self.root, data)["next"])
         self.assertNotIn("**Continue**", render(data, evaluate(data)))

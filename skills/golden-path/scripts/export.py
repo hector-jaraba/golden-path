@@ -2,14 +2,18 @@
 import argparse
 import hashlib
 import json
+import os
+import re
+import stat
+from contextlib import ExitStack
 from pathlib import Path
 from evaluate import read, require
-from render_report import batches, behavior_lines, detail, names, ready, reference_lines, render, rollout
+from render_report import batches, behavior_lines, detail, markdown_data, names, ready, reference_lines, render, rollout
 
 
 def guidance(row):
     plan = row["plan"]
-    return [f"## {row['problem']}", "", plan["rule"], "",
+    return [f"## {row['problem']}", "", f"- **Rule** — {plan['rule']}",
             f"- **Applies to** — {row['scope']}", *behavior_lines(row), *reference_lines(plan),
             f"- **Avoid** — {names(row['patterns'].keys() - {row['choice']})}",
             f"- **Exceptions** — {row['exceptions']}", f"- **Rationale** — {plan['why']}",
@@ -44,6 +48,7 @@ def outputs(data, rows, kind, ids):
     if kind == "report":
         require(not ids, "A full report takes no selection")
         return {"audit.md": render(data, rows, "full", False)}
+    rows = markdown_data(rows)
     if ids:
         require(len(set(ids)) == len(ids), "Duplicate selection")
         rows = [r for r in rows if r["id"] in ids]
@@ -59,36 +64,82 @@ def outputs(data, rows, kind, ids):
             "\n".join(guidance(r)) for r in rows) + "\n"}
     return {r["id"] + ".md": "\n".join([f"# Migration proposal · {r['id']}", "",
             "Recheck the current decision and prerequisites before implementation.",
-            f"Audit limits — {data['limits']}", "", *detail(r), "", "## Adoption", "",
+            f"Audit limits — {markdown_data(data['limits'])}", "", *detail(r), "", "## Adoption", "",
             *rollout(r), ""]) + "\n" for r in rows}
 
 
+PROTECTED = {"agents", "skills", "hooks", "config", "configuration", "settings",
+             "workflows", "automation", "ci", "credentials", "secrets"}
+EXPORT_NAME = re.compile(r"(?:audit|guardrails|P(?:0[1-9]|[1-9][0-9]+))\.md|checkpoint-[0-9a-f]{16}\.json")
+
+
+def export_directory(directory, stack):
+    """Check all components before creation. On POSIX pin each directory while descending."""
+    require(not directory.anchor, "Use a project-relative directory")
+    for part in directory.parts:
+        require(not part.startswith(".") and part == part.strip().rstrip(".")
+                and not re.search(r"[\\:\x00-\x1f]", part) and part.casefold() not in PROTECTED,
+                "Choose an ordinary project documentation directory")
+    current = Path.cwd().resolve()
+    fd = None
+    if os.name == "posix":
+        flags = os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW
+        fd = os.open(current, flags)
+        stack.callback(os.close, fd)
+    for part in directory.parts:
+        current /= part
+        if fd is not None:
+            try:
+                os.mkdir(part, dir_fd=fd)
+            except FileExistsError:
+                pass
+            fd = os.open(part, flags, dir_fd=fd)
+            stack.callback(os.close, fd)
+        else:
+            require(not current.is_symlink() and current.resolve() == current,
+                    "Refusing a redirected directory")
+            current.mkdir(exist_ok=True)
+    return fd
+
+
 def write(files, directory):
-    root = Path.cwd().resolve()
-    directory = directory if directory.is_absolute() else root / directory
-    require(".." not in directory.parts and directory.is_relative_to(root),
-            "Use a directory inside the project")
-    for parent in (directory, *directory.parents):
-        if parent == root:
-            break
-        require(not parent.is_symlink(), "Refusing a symlink directory")
-    pending = {}
-    for name, body in files.items():
-        path = directory / name
-        raw = body.encode("utf-8")
-        require(not path.is_symlink() and (not path.exists() or
-                (path.is_file() and path.read_bytes() == raw)), f"Export conflict at {path.relative_to(root)}")
-        pending[path] = raw
-    directory.mkdir(parents=True, exist_ok=True)
-    print("## Golden Path export\n")
-    for path, raw in pending.items():
-        state = "Unchanged"
-        if not path.exists():
-            with path.open("xb") as dest:
-                dest.write(raw)
-            state = "Created"
-        require(path.read_bytes() == raw, "Verify partial export")
-        print(f"- {state} — {path.relative_to(root)}")
+    require(all(EXPORT_NAME.fullmatch(name) for name in files), "Unexpected export filename")
+    with ExitStack() as stack:
+        fd = export_directory(directory, stack)
+
+        def opener(path, flags):
+            if fd is None:
+                return os.open(path, flags)
+            return os.open(Path(path).name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+
+        def matches(path, raw):
+            with open(path, "rb", opener=opener) as stream:
+                info = os.fstat(stream.fileno())
+                return (stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                        and info.st_size == len(raw) and stream.read(len(raw) + 1) == raw)
+
+        pending = {}
+        for name, body in files.items():
+            path = directory / name
+            raw = body.encode("utf-8")
+            try:
+                info = os.lstat(path) if fd is None else os.lstat(name, dir_fd=fd)
+            except FileNotFoundError:
+                pending[path] = raw
+                continue
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and matches(path, raw),
+                    f"Export conflict at {path}")
+            pending[path] = None
+
+        print("## Golden Path export\n")
+        for path, raw in pending.items():
+            state = "Unchanged"
+            if raw is not None:
+                with open(path, "xb", opener=opener) as dest:
+                    dest.write(raw)
+                require(matches(path, raw), "Verify partial export")
+                state = "Created"
+            print(f"- {state} — {markdown_data(str(path))}")
 
 
 def main():

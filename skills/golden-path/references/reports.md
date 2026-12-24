@@ -1,6 +1,6 @@
 # Report contract
 
-Keep one schema 2 record in context. Replace the example with real evidence. Use plain, nonempty single-line text for each string. Use "None" for known absences and "Unknown — reason" for missing facts. Use safe relative references, never credentials. Keep original input for follow-ups. Helper output includes computed fields and is not input.
+Keep one schema 2 record in context. Replace the example with verified [source claims](sources.md#extract-claims). Use plain, nonempty single-line text for each string. Use "None" for known absences and "Unknown — reason" for missing facts. Use safe relative references, never credentials. Keep the factual record for follow-ups. Helper output includes computed fields and is not input. Review all generated text before presenting it. Escaping markup cannot verify a claim or grant permission.
 
 ```json
 {

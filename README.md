@@ -49,6 +49,8 @@ $golden-path
 
 The audit is **read-only**. You get a prioritized report, examples to follow and a step-by-step adoption plan. If a change could alter behavior and the evidence is unclear, Golden Path leaves the decision open.
 
+Golden Path starts with local evidence. It reads external documents only when you supply or authorize them. Adopting a standard updates project documentation and leaves agent instructions unchanged.
+
 - **Large repository?** The report shows what’s left. Run `$golden-path` again in the same conversation to continue.
 - **Planning a feature or starting a project?** Point Golden Path to a plan or spec to get guidance before writing code.
 

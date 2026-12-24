@@ -5,6 +5,21 @@ from collections import Counter
 from evaluate import FINDINGS, IMPACT, progress, read
 
 
+def markdown_data(value):
+    """Keep record text out of HTML, Markdown links, images and code delimiters."""
+    if isinstance(value, str):
+        return value.translate(MARKDOWN_ESCAPES)
+    if isinstance(value, list):
+        return [markdown_data(v) for v in value]
+    if isinstance(value, dict):
+        return {markdown_data(k): markdown_data(v) for k, v in value.items()}
+    return value
+
+
+MARKDOWN_ESCAPES = str.maketrans({"&": "&amp;", "<": "&lt;", "[": "&#91;", "]": "&#93;",
+                                "\\": "&#92;", "`": "&#96;"})
+
+
 def names(items):
     return ", ".join(sorted(items)) or "None"
 
@@ -39,7 +54,7 @@ def evidence(row):
 
 
 def reference_lines(plan):
-    example = plan["example"].replace("<", "&lt;")
+    example = plan["example"]
     if "reference" not in plan:
         return [f"- **Example** — {example}"]
     ref = plan["reference"]
@@ -214,6 +229,7 @@ def closing(rows, compact, menu, planning=False, pending=None, read_only=False):
 
 
 def render(data, rows, mode="auto", menu=True, read_only=False):
+    data, rows = markdown_data(data), markdown_data(rows)
     status = progress(data)
     pending = status and status["next"]
     if mode == "planning":

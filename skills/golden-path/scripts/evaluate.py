@@ -20,7 +20,8 @@ def require(ok, message):
 
 def string(value, key):
     require(isinstance(value, str) and value.strip() and value.splitlines() == [value]
-            and "\0" not in value, f"{key} must be nonempty single-line text")
+            and not re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff]", value),
+            f"{key} must be nonempty single-line text without control sequences")
 
 
 def fields(obj, names, extra="", optional=""):
@@ -230,9 +231,12 @@ def progress(data):
     batch, next_work = None, None
     if pending:
         batch, _, name = min(pending)
-        next_work = f"{name} · batch {batch} of {total}"
+        # A saved label can contain arbitrary prose. Only built-in dimensions
+        # may supply text for the automatic continuation action.
+        label = name if name in DIMENSIONS else "Review scoped coverage"
+        next_work = f"{label} · batch {batch} of {total}"
     elif remaining:
-        next_work = remaining[0]
+        next_work = "Verify outstanding evidence against the project"
     elif coverage["kind"] == "Undetermined":
         next_work = "Verify project boundaries"
     elif any(isinstance(item, dict) and item.get("unknown") for item in array(data["items"], "items")):

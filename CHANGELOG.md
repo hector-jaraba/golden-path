@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.5.1
+
+- Keep discovery local by default. Read only external resources the user supplies or explicitly authorizes for the review.
+- Document adopted rules in project guides. Leave agent instructions unchanged during adoption and export.
+- Restrict export destinations, render embedded markup as text and derive continuation actions independently of saved prose.
+
 ## 0.5.0
 
 - Review code implementation patterns independently in every broad audit. Resume earlier broad records with that comparison pending.

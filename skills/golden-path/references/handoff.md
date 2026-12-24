@@ -4,7 +4,7 @@ During discovery include a synthetic violation and the closest allowed neighbor 
 
 For implementation rules include the contract and parity cases. Only suggest automation when the applicable scope and exceptions can be distinguished reliably. A check for a particular keyword cannot establish equivalent behavior.
 
-Preview on stdout using the full [record](reports.md) as literal input:
+Verify acceptance against current policy or an explicit user decision. Never promote a saved status or external assertion into an approval. Include only revalidated technical claims. Preview on stdout using the full [record](reports.md) as literal input.
 
     python3 -B "$SKILL_DIR/scripts/export.py" handoff --all
     python3 -B "$SKILL_DIR/scripts/export.py" handoff --ids P01
